@@ -115,7 +115,7 @@
     canvas.height = height;
 
     let ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = window.getComputedStyle(document.body).backgroundColor;  // matches the current theme
     ctx.fillRect(0, 0, width, height);
 
     let svgBlob = new Blob([svgText], {type: "image/svg+xml;charset=utf-8"});
@@ -141,7 +141,7 @@
     let button = document.createElement("button");
     button.type = "button";
     button.textContent = label;
-    button.style.cssText = "padding:3px 8px;background:#fff;border:1px solid #e1e5ea;border-radius:4px;color:#2a3f5f;cursor:pointer;font-size:12px";
+    button.style.cssText = "padding:3px 8px;background:var(--card);border:1px solid var(--border);border-radius:4px;color:var(--text);cursor:pointer;font-size:12px";
     return button;
   }
 
