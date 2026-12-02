@@ -76,7 +76,7 @@ function initGrid(load = true) {
         wrapper.style.cssText = "display:inline-flex;align-items:center;gap:6px";
         if ((p.data?.status || "").toLowerCase() === "running") {
           let dot = document.createElement("span");
-          dot.style.cssText = "width:7px;height:7px;border-radius:50%;background:var(--running);display:inline-block;flex:0 0 auto";
+          dot.style.cssText = "width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block;flex:0 0 auto";
           wrapper.appendChild(dot);
         }
         let label = document.createElement("span");
@@ -235,7 +235,7 @@ async function updateIndexStatus() {
     if (!el) {
       el = document.createElement("span");
       el.id = "index-status";
-      el.style.cssText = "font-size:12px;color:var(--text-muted);margin-left:auto";
+      el.style.cssText = "font-size:12px;color:#7f8fa6;margin-left:auto";
       document.getElementById("header").appendChild(el);
     }
     if (data.last_updated) {

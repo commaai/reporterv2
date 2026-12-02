@@ -1,26 +1,11 @@
-function readChartColors() {
-  let css = getComputedStyle(document.documentElement);
-  let get = name => css.getPropertyValue(name).trim();
-  return {axis: get("--chart-axis"), grid: get("--chart-grid"), tick: get("--chart-tick"), seriesLightness: get("--chart-series-lightness")};
-}
-let chartColors = readChartColors();
+const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
+const gridStroke = () => darkMode.matches ? "#262c38" : "#e1e5ea";
 let metricCharts = [];
-
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-  chartColors = readChartColors();
-  for (let {plot} of metricCharts) {
-    if (!plot.root.isConnected) continue;
-    plot.redraw(false);
-    plot.root.querySelectorAll(".u-legend .u-series").forEach((row, i) => {
-      let marker = row.querySelector(".u-marker");
-      if (i > 0 && marker) marker.style.borderColor = plot.legend.markers.stroke(plot, i);
-    });
-  }
-});
+darkMode.addEventListener("change", () => metricCharts.forEach(chart => chart.plot.redraw(false)));
 
 function seriesColor(i) {
   let h = (i * 137.508) % 360;
-  return `hsl(${h}, 70%, ${chartColors.seriesLightness})`;
+  return `hsl(${h}, 70%, 55%)`;
 }
 
 const metricGeneralFormat = d3.format(".6~g");
@@ -43,7 +28,7 @@ function setStatus(msg) {
   if (!el) {
     el = document.createElement("span");
     el.id = "experiment-status";
-    el.style.cssText = "font-size:12px;color:var(--text-muted);margin-left:auto";
+    el.style.cssText = "font-size:12px;color:#7f8fa6;margin-left:auto";
     document.getElementById("header").appendChild(el);
   }
   el.textContent = msg;
@@ -72,11 +57,11 @@ async function showExperiment(runIds) {
   metaPanel.innerHTML = "";
   for (let {id, meta} of allMeta) {
     let box = document.createElement("div");
-    if (allMeta.length > 1) box.style.cssText = "margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)";
+    if (allMeta.length > 1) box.style.cssText = "margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid light-dark(#e1e5ea, #2a3140)";
     box.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px">
         <input class="rename" data-run-id="${id}" value="${(meta.display_name || "").replace(/"/g, '&quot;')}" />
-        <span class="rename-hint" style="display:none;font-size:12px;color:var(--text-muted)">press enter to rename</span>
+        <span class="rename-hint" style="display:none;font-size:12px;color:#7f8fa6">press enter to rename</span>
       </div>
       <div class="meta-row" style="margin-top:4px">
         <div><span>id:</span> <a href="/${id}">${id}</a></div>
@@ -110,7 +95,7 @@ async function showExperiment(runIds) {
       input.blur();
       let toast = document.createElement("span");
       toast.textContent = "renamed";
-      toast.style.cssText = "font-size:12px;color:var(--success);margin-left:8px;transition:opacity 0.3s";
+      toast.style.cssText = "font-size:12px;color:#22863a;margin-left:8px;transition:opacity 0.3s";
       input.parentElement.appendChild(toast);
       setTimeout(() => { toast.style.opacity = "0"; }, 600);
       setTimeout(() => { toast.remove(); }, 800);
@@ -167,7 +152,7 @@ async function activateTab(tabId, runIds, reportData, hparamData, tabs, displayN
   } else {
     let name = tabId.replace("report:", "");
     if (runIds.length > 4) {
-      tabContent.innerHTML = '<p style="color:var(--text-muted);margin:2rem">not displaying tests for more than 4 runs selected</p>';
+      tabContent.innerHTML = '<p style="color:#7f8fa6;margin:2rem">not displaying tests for more than 4 runs selected</p>';
     } else {
       let runs = runIds.filter(id => reportData[id] && reportData[id][name]);
       await renderReports(runs, name, reportData, tabContent, displayNames);
@@ -256,14 +241,13 @@ async function renderMetrics(runIds, container, displayNames) {
       for (let k of Object.keys(row))
         if (k !== "step" && k !== "epoch") metricKeys.add(k);
   let rules = Array.isArray(layoutRules) && layoutRules.length > 0 ? layoutRules : DEFAULT_LAYOUT;
-  let charts = [];
-  metricCharts = charts;
+  let charts = metricCharts = [];
   let loc = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base"});
   let superGroups = applyLayout(rules, [...metricKeys].sort(loc));
   let controls = document.createElement("div");
   controls.className = "metrics-controls";
   controls.innerHTML = `
-    <input type="text" class="text-input" placeholder="search charts..." style="flex:1;min-width:0">
+    <input type="text" placeholder="search charts..." style="padding:4px 8px;font-size:13px;background:none;border:1px solid light-dark(#c8d4e3, #3c4659);border-radius:4px;flex:1;min-width:0">
     <input class="smoothing-control" type="range" min="0" max="100" value="${smoothing}" aria-label="chart smoothing">`;
   container.appendChild(controls);
   let searchInput = controls.querySelector('input[type="text"]');
@@ -343,8 +327,7 @@ async function renderMetrics(runIds, container, displayNames) {
           if (xToVal.size === 0) continue;
           let label = formatLabel(runIds, id, key, chartTitle, displayNames);
           let fullLabel = formatLabel(runIds, id, key, chartTitle, displayNames, true);
-          let seriesIdx = colorIdx;
-          metricSeries.push({label, fullLabel, stroke: () => seriesColor(seriesIdx), width: 1.5, spanGaps: true, value: (self, val) => formatMetricValue(val)});
+          metricSeries.push({label, fullLabel, stroke: seriesColor(colorIdx), width: 1.5, spanGaps: true, value: (self, val) => formatMetricValue(val)});
           seriesData.push(xToVal);
           colorIdx++;
         }
@@ -363,7 +346,6 @@ async function renderMetrics(runIds, container, displayNames) {
       let rawSeries = metricSeries.map(entry => ({...entry, class: "raw-series", show: smoothing > 0, auto: false, width: 1, alpha: 0.15}));
       let series = [{label: "step"}, ...rawSeries, ...metricSeries];
       let chartW = Math.min(570, window.innerWidth - 80);
-      let axisColors = {stroke: () => chartColors.axis, grid: {stroke: () => chartColors.grid}, ticks: {stroke: () => chartColors.tick}};
       let opts = {
         width: chartW, height: 280,
         scales: {
@@ -371,8 +353,8 @@ async function renderMetrics(runIds, container, displayNames) {
           y: {range: (self, min, max) => chart.yRange || uPlot.rangeNum(min, max, 0.1, true)},
         },
         axes: [
-          {...axisColors},
-          {...axisColors, values: (self, splits) => splits.map(formatMetricValue)},
+          {stroke: "#7f8fa6", grid: {stroke: gridStroke}},
+          {stroke: "#7f8fa6", grid: {stroke: gridStroke}, values: (self, splits) => splits.map(formatMetricValue)},
         ],
         series: series,
         cursor: {drag: {x: true, y: true, uni: 25}},
@@ -439,8 +421,7 @@ function renderHparams(runIds, hparamData, container, displayNames) {
   let searchInput = document.createElement("input");
   searchInput.type = "text";
   searchInput.placeholder = "search hparams keys...";
-  searchInput.className = "text-input";
-  searchInput.style.cssText = "margin-bottom:12px;width:100%;";
+  searchInput.style.cssText = "margin-bottom:12px;padding:4px 8px;font-size:13px;background:none;border:1px solid light-dark(#c8d4e3, #3c4659);border-radius:4px;width:100%;";
   container.appendChild(searchInput);
   container.appendChild(table);
   searchInput.addEventListener("input", () => {
@@ -492,7 +473,7 @@ async function renderGitInfo(runIds, container) {
       }
     } else {
       pre.textContent = "clean (no diff)";
-      pre.style.color = "var(--text-muted)";
+      pre.style.color = "#7f8fa6";
     }
     col.appendChild(pre);
     grid.appendChild(col);
