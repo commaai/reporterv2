@@ -1,20 +1,19 @@
-// canvas colors can't use CSS vars, so read the theme's values (index.html :root) and re-read when the OS theme changes
 function readChartColors() {
   let css = getComputedStyle(document.documentElement);
   let get = name => css.getPropertyValue(name).trim();
   return {axis: get("--chart-axis"), grid: get("--chart-grid"), tick: get("--chart-tick"), seriesLightness: get("--chart-series-lightness")};
 }
 let chartColors = readChartColors();
-let metricCharts = [];  // charts on the current metrics tab
+let metricCharts = [];
 
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
   chartColors = readChartColors();
   for (let {plot} of metricCharts) {
     if (!plot.root.isConnected) continue;
-    plot.redraw(false);  // axis, grid and series strokes are functions of chartColors
+    plot.redraw(false);
     plot.root.querySelectorAll(".u-legend .u-series").forEach((row, i) => {
       let marker = row.querySelector(".u-marker");
-      if (i > 0 && marker) marker.style.borderColor = plot.legend.markers.stroke(plot, i);  // uPlot only sets these once
+      if (i > 0 && marker) marker.style.borderColor = plot.legend.markers.stroke(plot, i);
     });
   }
 });

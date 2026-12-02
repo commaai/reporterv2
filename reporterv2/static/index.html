@@ -12,7 +12,6 @@
   <script src="https://cdn.jsdelivr.net/npm/ag-grid-community@31.3.2/dist/ag-grid-community.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    /* light values are the original palette; dark (follows the OS setting) is the same roles stepped for a dark surface */
     :root {
       color-scheme: light;
       --bg: #fff;
@@ -44,7 +43,6 @@
       --diff-del: #cb2431;
       --diff-del-bg: #ffeef0;
       --diff-hunk: #6f42c1;
-      /* read by experiment.js for the uPlot canvas */
       --chart-axis: #7f8fa6;
       --chart-grid: #e1e5ea;
       --chart-tick: rgba(0, 0, 0, 0.07);
@@ -160,7 +158,7 @@
     .report-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
     .report-controls input[type="range"] { flex: 1; min-width: 0; }
     .report-controls span { font-size: 13px; color: var(--text); min-width: 80px; }
-    .report-iframe { width: 100%; border: 1px solid var(--border); border-radius: 4px; background: #fff; }  /* reports are standalone light pages */
+    .report-iframe { width: 100%; border: 1px solid var(--border); border-radius: 4px; background: #fff; }
     .report-grid { display: grid; gap: 12px; }
     .report-col-header { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
     .hparam-table { border-collapse: collapse; font-size: 13px; table-layout: fixed; width: 100%; }

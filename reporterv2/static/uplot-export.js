@@ -115,7 +115,7 @@
     canvas.height = height;
 
     let ctx = canvas.getContext("2d");
-    ctx.fillStyle = window.getComputedStyle(document.body).backgroundColor;  // matches the current theme
+    ctx.fillStyle = window.getComputedStyle(document.body).backgroundColor;
     ctx.fillRect(0, 0, width, height);
 
     let svgBlob = new Blob([svgText], {type: "image/svg+xml;charset=utf-8"});
