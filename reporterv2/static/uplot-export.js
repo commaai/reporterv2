@@ -141,7 +141,7 @@
     let button = document.createElement("button");
     button.type = "button";
     button.textContent = label;
-    button.style.cssText = "padding:3px 8px;background:#fff;border:1px solid #e1e5ea;border-radius:4px;color:#2a3f5f;cursor:pointer;font-size:12px";
+    button.style.cssText = "padding:3px 8px;background:light-dark(#fff, #13161d);border:1px solid light-dark(#e1e5ea, #2a3140);border-radius:4px;color:light-dark(#2a3f5f, #dce3ee);cursor:pointer;font-size:12px";
     return button;
   }
 

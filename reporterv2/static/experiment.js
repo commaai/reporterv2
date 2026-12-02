@@ -1,3 +1,8 @@
+const darkMode = window.matchMedia("(prefers-color-scheme: dark)");
+const gridStroke = () => darkMode.matches ? "#262c38" : "#e1e5ea";
+let metricCharts = [];
+darkMode.addEventListener("change", () => metricCharts.forEach(chart => chart.plot.redraw(false)));
+
 function seriesColor(i) {
   let h = (i * 137.508) % 360;
   return `hsl(${h}, 70%, 55%)`;
@@ -52,7 +57,7 @@ async function showExperiment(runIds) {
   metaPanel.innerHTML = "";
   for (let {id, meta} of allMeta) {
     let box = document.createElement("div");
-    if (allMeta.length > 1) box.style.cssText = "margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e1e5ea";
+    if (allMeta.length > 1) box.style.cssText = "margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid light-dark(#e1e5ea, #2a3140)";
     box.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px">
         <input class="rename" data-run-id="${id}" value="${(meta.display_name || "").replace(/"/g, '&quot;')}" />
@@ -236,13 +241,13 @@ async function renderMetrics(runIds, container, displayNames) {
       for (let k of Object.keys(row))
         if (k !== "step" && k !== "epoch") metricKeys.add(k);
   let rules = Array.isArray(layoutRules) && layoutRules.length > 0 ? layoutRules : DEFAULT_LAYOUT;
-  let charts = [];
+  let charts = metricCharts = [];
   let loc = (a, b) => a.localeCompare(b, undefined, {sensitivity: "base"});
   let superGroups = applyLayout(rules, [...metricKeys].sort(loc));
   let controls = document.createElement("div");
   controls.className = "metrics-controls";
   controls.innerHTML = `
-    <input type="text" placeholder="search charts..." style="padding:4px 8px;font-size:13px;border:1px solid #c8d4e3;border-radius:4px;flex:1;min-width:0">
+    <input type="text" placeholder="search charts..." style="padding:4px 8px;font-size:13px;background:none;border:1px solid light-dark(#c8d4e3, #3c4659);border-radius:4px;flex:1;min-width:0">
     <input class="smoothing-control" type="range" min="0" max="100" value="${smoothing}" aria-label="chart smoothing">`;
   container.appendChild(controls);
   let searchInput = controls.querySelector('input[type="text"]');
@@ -348,8 +353,8 @@ async function renderMetrics(runIds, container, displayNames) {
           y: {range: (self, min, max) => chart.yRange || uPlot.rangeNum(min, max, 0.1, true)},
         },
         axes: [
-          {stroke: "#7f8fa6", grid: {stroke: "#e1e5ea"}},
-          {stroke: "#7f8fa6", grid: {stroke: "#e1e5ea"}, values: (self, splits) => splits.map(formatMetricValue)},
+          {stroke: "#7f8fa6", grid: {stroke: gridStroke}},
+          {stroke: "#7f8fa6", grid: {stroke: gridStroke}, values: (self, splits) => splits.map(formatMetricValue)},
         ],
         series: series,
         cursor: {drag: {x: true, y: true, uni: 25}},
@@ -416,7 +421,7 @@ function renderHparams(runIds, hparamData, container, displayNames) {
   let searchInput = document.createElement("input");
   searchInput.type = "text";
   searchInput.placeholder = "search hparams keys...";
-  searchInput.style.cssText = "margin-bottom:12px;padding:4px 8px;font-size:13px;border:1px solid #c8d4e3;border-radius:4px;width:100%;";
+  searchInput.style.cssText = "margin-bottom:12px;padding:4px 8px;font-size:13px;background:none;border:1px solid light-dark(#c8d4e3, #3c4659);border-radius:4px;width:100%;";
   container.appendChild(searchInput);
   container.appendChild(table);
   searchInput.addEventListener("input", () => {
