@@ -32,9 +32,13 @@ def _store_key(path: str, root: str) -> str:
 def store_get(key: str) -> bytes | None:
   fs, root = _store()
   try:
-    return fs.cat_file(_store_path(key, root))
+    data = fs.cat_file(_store_path(key, root))
   except FileNotFoundError:
     return None
+  # undo the placeholder store_put writes for empty values on mkv
+  if fs.protocol == "mkv" and data == b"\x00":
+    return b""
+  return data
 
 
 def store_put(key: str, data: bytes | str, timeout: float = 30.0) -> None:
